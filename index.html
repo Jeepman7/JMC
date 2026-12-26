@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>JMC</title>
+</head>
+<body>
+
+    <h1>JMC</h1>
+
+    <pre id="terminal">JMC
+Type HELP for commands.
+</pre>
+
+    <input id="command" placeholder="Enter instruction...">
+    <button onclick="runCommand()">RUN</button>
+
+    <h3>Registers</h3>
+    <div id="registers"></div>
+
+    <script>
+        const terminal = document.getElementById("terminal");
+        const commandInput = document.getElementById("command");
+
+        const registers = {
+            r1: 0,
+            r2: 0,
+            r3: 0,
+            r4: 0,
+            r5: 0,
+            r6: 0,
+            r7: 0,
+            r8: 0,
+            r9: 0,
+            r10: 0
+        };
+
+        let halted = false;
+
+        function print(text) {
+            terminal.textContent += "\n" + text;
+        }
+
+        function updateRegisters() {
+            const container = document.getElementById("registers");
+            container.innerHTML = "";
+
+            for (const [name, value] of Object.entries(registers)) {
+                const div = document.createElement("div");
+                div.textContent = `${name}: ${value}`;
+                container.appendChild(div);
+            }
+        }
+
+        function execute(input) {
+            const parts = input.trim().split(/\s+/);
+            const op = parts[0]?.toUpperCase();
+
+            switch (op) {
+                case "ST": {
+                    const reg = parts[1]?.toLowerCase();
+                    const value = Number(parts[3]);
+
+                    if (
+                        !(reg in registers) ||
+                        parts[2] !== "=" ||
+                        parts.length !== 4 ||
+                        !Number.isFinite(value)
+                    ) {
+                        print("ERROR: Use ST r1 = 2");
+                        break;
+                    }
+
+                    registers[reg] = value;
+                    print(`${reg} SET TO ${value}`);
+                    break;
+                }
+
+                case "ADD": {
+                    const a = parts[1]?.toLowerCase();
+                    const b = parts[2]?.toLowerCase();
+
+                    if (
+                        !(a in registers) ||
+                        !(b in registers) ||
+                        parts.length !== 3
+                    ) {
+                        print("ERROR: Use ADD r1 r2");
+                        break;
+                    }
+
+                    registers[a] += registers[b];
+                    print(`${a} = ${registers[a]}`);
+                    break;
+                }
+
+                case "HLT":
+                    if (parts.length !== 1) {
+                        print("ERROR: HLT takes no arguments");
+                        break;
+                    }
+
+                    halted = true;
+                    print("JMC HALTED.");
+                    break;
+
+                case "HELP":
+                    print("ST r1 = 2 - Set register");
+                    print("ADD r1 r2 - Add registers");
+                    print("HLT - Halt program");
+                    print("HELP - Show commands");
+                    break;
+
+                default:
+                    print("UNKNOWN INSTRUCTION: " + op);
+            }
+
+            updateRegisters();
+        }
+
+        function runCommand() {
+            const input = commandInput.value.trim();
+
+            if (!input) return;
+
+            print("> " + input);
+
+            if (halted) {
+                print("ERROR: JMC IS HALTED.");
+            } else {
+                execute(input);
+            }
+
+            commandInput.value = "";
+            commandInput.focus();
+        }
+
+        commandInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                runCommand();
+            }
+        });
+
+        updateRegisters();
+    </script>
+
+</body>
+</html>
