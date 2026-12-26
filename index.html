@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -98,7 +97,6 @@ Type HELP for commands.
                     }
 
                     registers[c] = registers[a] + registers[b];
-
                     print(`${c} = ${registers[c]}`);
                     break;
                 }
@@ -115,10 +113,11 @@ Type HELP for commands.
                 }
 
                 case "HELP":
-                    print("ST r1 = 2 - Set register");
-                    print("ADD r1 r2 to r3 - Add into destination");
-                    print("HLT - Halt program");
-                    print("HELP - Show commands");
+                    print("JMC COMMANDS:");
+                    print("ST r1 = 2       - Set a register");
+                    print("ADD r1 r2 to r3 - Add r1 and r2, store result in r3");
+                    print("HLT             - Halt program");
+                    print("HELP            - Show commands");
                     break;
 
                 default:
